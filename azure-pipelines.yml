@@ -1,0 +1,105 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: "ubuntu-latest"
+
+stages:
+  - stage: Build
+    displayName: "Build HTML CSS Website"
+
+    jobs:
+      - job: BuildJob
+        displayName: "Build Website"
+
+        steps:
+          - checkout: self
+
+          - script: |
+              echo "Starting Website Build"
+              echo "Checking HTML and CSS files"
+
+              test -f site/index.html
+              test -f site/style.css
+
+              echo "Website files found successfully"
+            displayName: "Validate Website Files"
+
+          - task: ArchiveFiles@2
+            displayName: "Create Website ZIP"
+            inputs:
+              rootFolderOrFile: "$(Build.SourcesDirectory)/site"
+              includeRootFolder: false
+              archiveType: "zip"
+              archiveFile: "$(Build.ArtifactStagingDirectory)/website.zip"
+              replaceExistingArchive: true
+
+          - task: PublishBuildArtifacts@1
+            displayName: "Publish Website Artifact"
+            inputs:
+              PathtoPublish: "$(Build.ArtifactStagingDirectory)/website.zip"
+              ArtifactName: "website"
+              publishLocation: "Container"
+
+  - stage: Test
+    displayName: "Test Website"
+
+    dependsOn: Build
+    condition: succeeded()
+
+    jobs:
+      - job: TestJob
+        displayName: "Website Testing"
+
+        steps:
+          - checkout: self
+
+          - script: |
+              echo "Testing Website"
+
+              test -f site/index.html
+              test -f site/style.css
+
+              grep -qi "<html" site/index.html
+              grep -qi "</html>" site/index.html
+
+              grep -q "style.css" site/index.html
+
+              echo "All basic website tests passed"
+            displayName: "Run Website Tests"
+
+  - stage: Deploy
+    displayName: "Deploy to Azure App Service"
+
+    dependsOn:
+      - Build
+      - Test
+
+    condition: succeeded()
+
+    jobs:
+      - deployment: DeployWebsite
+        displayName: "Deploy Website"
+        environment: "Production"
+
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: DownloadBuildArtifacts@1
+                  displayName: "Download Website Artifact"
+                  inputs:
+                    buildType: "current"
+                    downloadType: "single"
+                    artifactName: "website"
+                    downloadPath: "$(System.ArtifactsDirectory)"
+
+                - task: AzureWebApp@1
+                  displayName: "Deploy Website to Azure"
+                  inputs:
+                    azureSubscription: "Azure-Service-Connection"
+                    appType: "webApp"
+                    appName: "YOUR-APP-SERVICE-NAME"
+                    package: "$(System.ArtifactsDirectory)/website/website.zip"
