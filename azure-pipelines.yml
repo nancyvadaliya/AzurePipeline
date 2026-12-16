@@ -30,7 +30,7 @@ stages:
           - task: ArchiveFiles@2
             displayName: "Create Website ZIP"
             inputs:
-              rootFolderOrFile: "$(Build.SourcesDirectory)/site"
+              rootFolderOrFile: "$(Build.SourcesDirectory)"
               includeRootFolder: false
               archiveType: "zip"
               archiveFile: "$(Build.ArtifactStagingDirectory)/website.zip"
@@ -59,13 +59,13 @@ stages:
           - script: |
               echo "Testing Website"
 
-              test -f site/index.html
-              test -f site/style.css
+              test -f index.html
+              test -f style.css
 
-              grep -qi "<html" site/index.html
-              grep -qi "</html>" site/index.html
+              grep -qi "<html" index.html
+              grep -qi "</html>" index.html
 
-              grep -q "style.css" site/index.html
+              grep -q "style.css" index.html
 
               echo "All basic website tests passed"
             displayName: "Run Website Tests"
@@ -101,5 +101,5 @@ stages:
                   inputs:
                     azureSubscription: "Azure-Service-Connection"
                     appType: "webApp"
-                    appName: "YOUR-APP-SERVICE-NAME"
+                    appName: "nancy-website-123"
                     package: "$(System.ArtifactsDirectory)/website/website.zip"
