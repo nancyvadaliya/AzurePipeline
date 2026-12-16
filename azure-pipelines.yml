@@ -101,5 +101,5 @@ stages:
                   inputs:
                     azureSubscription: "Azure-Service-Connection"
                     appType: "webApp"
-                    appName: "nancy-website-123"
+                    appName: "nancy-azure-website-2026"
                     package: "$(System.ArtifactsDirectory)/website/website.zip"
