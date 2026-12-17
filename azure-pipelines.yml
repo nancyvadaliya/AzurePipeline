@@ -100,6 +100,6 @@ stages:
                   displayName: "Deploy Website to Azure"
                   inputs:
                     azureSubscription: "Azure-Service-Connection"
-                    appType: "webApp"
+                    appType: "webAppLinux"
                     appName: "nancy-azure-website-2026"
-                    package: "$(System.ArtifactsDirectory)/website/website.zip"
+                    package: "$(Pipeline.Workspace)/website/**/*.zip"
